@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoggyX Song Wars</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#FFD700;--gold-dim:#B8970A;--gold-dark:#3D2E00;
+  --bg:#0A0A0A;--surface:#111;--surface2:#1A1A1A;--surface3:#222;
+  --border:rgba(255,215,0,0.15);--border-bright:rgba(255,215,0,0.4);
+  --text:#F0EDE0;--text-muted:#888680;--win:#22C55E;--red:#EF4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.app-header{text-align:center;padding:2.5rem 1rem 1.5rem;border-bottom:1px solid var(--border)}
+.app-header h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,4.5rem);letter-spacing:.12em;color:var(--gold);line-height:1}
+.app-header p{color:var(--text-muted);font-size:.85rem;letter-spacing:.08em;margin-top:.4rem;text-transform:uppercase}
+.screen{display:none}.screen.active{display:block}
+#setup-screen{max-width:760px;margin:0 auto;padding:2rem 1.5rem}
+.setup-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.1em;color:var(--gold);margin-bottom:1rem;text-transform:uppercase}
+.url-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1.5rem}
+.url-box label{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.6rem}
+textarea{width:100%;min-height:120px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.8rem;padding:.75rem;resize:vertical;outline:none;transition:border-color .2s;font-family:monospace}
+textarea::placeholder{color:var(--text-muted)}
+textarea:focus{border-color:var(--border-bright)}
+.hint{font-size:.75rem;color:var(--text-muted);margin-top:.4rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.4rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-weight:500;font-size:.85rem;letter-spacing:.04em;cursor:pointer;border:none;transition:all .2s;text-transform:uppercase}
+.btn-gold{background:var(--gold);color:#000}.btn-gold:hover{background:#ffe44d;transform:translateY(-1px)}.btn-gold:active{transform:translateY(0)}
+.btn-outline{background:transparent;color:var(--gold);border:1px solid var(--border-bright)}.btn-outline:hover{background:rgba(255,215,0,.08)}
+.btn-sm{padding:.4rem .9rem;font-size:.78rem}
+.row{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.entries-section{margin-bottom:2rem}
+.entries-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.entries-count{font-size:.78rem;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase}
+.entries-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem}
+.entry-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.75rem;display:flex;align-items:center;gap:.65rem;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.e-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--surface3);flex-shrink:0;border:2px solid var(--border)}
+.e-avatar-fb{width:42px;height:42px;border-radius:50%;background:var(--gold-dark);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--gold);flex-shrink:0;border:2px solid var(--border)}
+.e-info{flex:1;min-width:0}
+.e-name{font-weight:500;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-song{font-size:.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.e-loading{opacity:.5;animation:pulse 1s infinite}
+.e-failed{color:var(--gold-dim)!important;font-style:italic}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.e-edit{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.85rem;padding:2px 4px;border-radius:4px;flex-shrink:0}
+.e-edit:hover{color:var(--gold);background:rgba(255,215,0,.1)}
+.e-remove{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;line-height:1;padding:2px 4px;border-radius:4px;flex-shrink:0}
+.e-remove:hover{color:var(--red);background:rgba(239,68,68,.1)}
+.setup-bottom{display:flex;flex-direction:column;gap:1rem;border-top:1px solid var(--border);padding-top:1.5rem}
+.bracket-info{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem;font-size:.8rem;color:var(--text-muted);line-height:1.6}
+.bracket-info strong{color:var(--gold)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.hidden{display:none}
+.modal-box{background:var(--surface);border:1px solid var(--border-bright);border-radius:12px;padding:1.5rem;width:100%;max-width:400px}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.1em;color:var(--gold);margin-bottom:1rem;text-transform:uppercase}
+.modal-field{margin-bottom:1rem}
+.modal-field label{display:block;font-size:.75rem;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:.35rem}
+.modal-field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.55rem .75rem;outline:none;transition:border-color .2s}
+.modal-field input:focus{border-color:var(--border-bright)}
+.modal-btns{display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.25rem}
+#bracket-screen{padding:1.5rem}
+.bracket-wrap{overflow-x:auto;padding-bottom:2rem}
+.bracket-container{display:flex;gap:0;align-items:flex-start;width:max-content;min-width:100%}
+.bracket-round{display:flex;flex-direction:column;min-width:210px}
+.round-label{font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.12em;color:var(--gold);text-align:center;padding:.5rem .75rem;border-bottom:1px solid var(--border);text-transform:uppercase;position:sticky;top:0;background:var(--bg);z-index:5}
+.round-matches{display:flex;flex-direction:column;flex:1}
+.match-slot{display:flex;flex-direction:column;justify-content:center;flex:1;padding:.5rem .75rem;position:relative}
+.match-slot::after{content:'';position:absolute;right:0;top:50%;width:1px;height:calc(100% + 2px);background:var(--border);transform:translateY(-50%)}
+.bracket-round:last-child .match-slot::after{display:none}
+.matchup{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;min-width:190px;transition:border-color .2s}
+.matchup.active-matchup{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,215,0,.2)}
+.c-row{display:flex;align-items:center;gap:.5rem;padding:.5rem .65rem;cursor:default;transition:background .15s}
+.c-row.clickable{cursor:pointer}.c-row.clickable:hover{background:var(--surface2)}
+.c-row.winner{background:rgba(34,197,94,.08)}.c-row.loser{opacity:.4}
+.c-row+.c-row{border-top:1px solid var(--border)}
+.c-seed{font-size:.65rem;color:var(--text-muted);width:14px;text-align:right;flex-shrink:0}
+.c-avatar-sm{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--surface3);flex-shrink:0;border:1.5px solid var(--border)}
+.c-avatar-fb-sm{width:28px;height:28px;border-radius:50%;background:var(--gold-dark);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:.7rem;color:var(--gold);flex-shrink:0}
+.c-name{font-size:.8rem;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-name.tbd{color:var(--text-muted);font-weight:400;font-style:italic}
+.c-win{font-size:.62rem;background:var(--win);color:#fff;border-radius:3px;padding:1px 5px;font-weight:600;letter-spacing:.04em;flex-shrink:0}
+.m-div{height:1px;background:var(--border)}
+.m-actions{padding:.4rem .65rem;display:flex;gap:.4rem;border-top:1px solid var(--border)}
+.btn-pick{flex:1;background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:5px;padding:.3rem .4rem;font-size:.7rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.btn-pick:hover{background:rgba(255,215,0,.12);border-color:var(--gold);color:var(--gold)}
+#battle-screen{padding:1.5rem}
+.b-header{text-align:center;margin-bottom:2rem}
+.b-round{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.15em;color:var(--gold);text-transform:uppercase}
+.b-progress{font-size:.75rem;color:var(--text-muted);margin-top:.25rem;letter-spacing:.05em;text-transform:uppercase}
+.b-arena{display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:center;max-width:900px;margin:0 auto 2rem}
+.b-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;text-align:center;transition:border-color .2s,transform .2s}
+.b-card:hover{border-color:var(--border-bright);transform:translateY(-2px)}
+.b-avatar{width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto .75rem;display:block;border:3px solid var(--border);background:var(--surface3)}
+.b-avatar-fb{width:80px;height:80px;border-radius:50%;background:var(--gold-dark);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gold);margin:0 auto .75rem;border:3px solid var(--border)}
+.b-name{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.06em;margin-bottom:.25rem}
+.b-song{font-size:.8rem;color:var(--text-muted);margin-bottom:1rem}
+.b-btns{display:flex;flex-direction:column;gap:.5rem}
+.b-vs{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--gold-dim);letter-spacing:.1em;text-align:center}
+.b-play{display:block;width:100%;background:transparent;border:1px solid var(--border);color:var(--text);border-radius:6px;padding:.5rem .75rem;font-family:'DM Sans',sans-serif;font-size:.8rem;cursor:pointer;transition:all .15s;text-decoration:none;text-align:center}
+.b-play:hover{border-color:var(--border-bright);background:rgba(255,215,0,.06);color:var(--gold)}
+.b-win{display:block;width:100%;background:var(--gold);border:none;color:#000;border-radius:6px;padding:.55rem .75rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;letter-spacing:.04em;text-transform:uppercase;transition:all .15s}
+.b-win:hover{background:#ffe44d}
+.b-bottom{max-width:900px;margin:0 auto;display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;padding-bottom:3rem}
+.top-nav{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.5rem;border-bottom:1px solid var(--border);gap:1rem;flex-wrap:wrap}
+.nav-tabs{display:flex;gap:.5rem}
+.nav-tab{background:transparent;border:1px solid transparent;color:var(--text-muted);border-radius:6px;padding:.4rem .9rem;font-family:'DM Sans',sans-serif;font-size:.8rem;cursor:pointer;letter-spacing:.04em;text-transform:uppercase;transition:all .15s}
+.nav-tab:hover{color:var(--text);border-color:var(--border)}
+.nav-tab.active{color:var(--gold);border-color:var(--border-bright);background:rgba(255,215,0,.06)}
+.nav-right{display:flex;gap:.5rem;align-items:center}
+.champ-banner{text-align:center;padding:3rem 1rem}
+.champ-crown{font-size:3.5rem;margin-bottom:1rem}
+.champ-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.2em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:.5rem}
+.champ-name{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--gold);letter-spacing:.08em;margin-bottom:1rem}
+.champ-avatar{width:100px;height:100px;border-radius:50%;object-fit:cover;border:4px solid var(--gold);display:block;margin:0 auto 1rem}
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface2);border:1px solid var(--border-bright);color:var(--text);padding:.7rem 1.4rem;border-radius:8px;font-size:.85rem;transition:transform .3s;z-index:999;pointer-events:none;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:700px){.b-arena{grid-template-columns:1fr}.b-vs{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <h1>FoggyX Song Wars</h1>
+  <p>Anonymous Suno Bracket Tournament</p>
+</header>
+
+<nav class="top-nav" id="main-nav" style="display:none">
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-setup">Setup</button>
+    <button class="nav-tab" id="tab-battle" style="display:none">Battle</button>
+    <button class="nav-tab" id="tab-bracket" style="display:none">Full Bracket</button>
+  </div>
+  <div class="nav-right">
+    <span id="round-badge" style="font-size:.75rem;color:var(--gold);display:none"></span>
+    <button class="btn btn-outline btn-sm" id="reset-btn">Reset</button>
+  </div>
+</nav>
+
+<div id="setup-screen" class="screen active">
+  <div class="setup-title">Add Contestants</div>
+  <div class="url-box">
+    <label>Paste Suno Song Links (one per line, up to 32)</label>
+    <textarea id="url-paste" placeholder="https://suno.com/song/..."></textarea>
+    <div class="hint">Supports suno.com/song/... URLs</div>
+  </div>
+  <div class="row">
+    <button class="btn btn-gold" id="add-btn">Add Songs</button>
+    <button class="btn btn-outline" id="clear-btn">Clear Input</button>
+  </div>
+  <div class="entries-section" id="entries-section" style="display:none">
+    <div class="entries-header">
+      <div class="setup-title" style="margin-bottom:0">Contestants</div>
+      <span class="entries-count" id="entries-count"></span>
+    </div>
+    <div class="entries-grid" id="entries-grid"></div>
+  </div>
+  <div class="setup-bottom" id="setup-bottom" style="display:none">
+    <div class="bracket-info" id="bracket-info"></div>
+    <div class="row">
+      <button class="btn btn-gold" id="randomize-btn">Randomize Bracket</button>
+      <button class="btn btn-gold" id="start-btn" style="display:none">Start Contest</button>
+    </div>
+  </div>
+</div>
+
+<div id="battle-screen" class="screen">
+  <div class="b-header">
+    <div class="b-round" id="b-round-label">Round 1</div>
+    <div class="b-progress" id="b-progress"></div>
+  </div>
+  <div class="b-arena" id="b-arena"></div>
+  <div class="b-bottom" id="b-bottom"></div>
+</div>
+
+<div id="bracket-screen" class="screen">
+  <div class="bracket-wrap">
+    <div class="bracket-container" id="bracket-container"></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="edit-modal">
+  <div class="modal-box">
+    <div class="modal-title">Edit Contestant</div>
+    <div class="modal-field">
+      <label>Artist / Display Name</label>
+      <input type="text" id="edit-name" placeholder="Artist name">
+    </div>
+    <div class="modal-field">
+      <label>Song Title</label>
+      <input type="text" id="edit-song" placeholder="Song title">
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-outline btn-sm" id="edit-cancel">Cancel</button>
+      <button class="btn btn-gold btn-sm" id="edit-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div class="modal-overlay hidden" id="reset-modal">
+  <div class="modal-box">
+    <div class="modal-title">Reset Tournament</div>
+    <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.5rem">This will clear all contestants and results. Are you sure?</p>
+    <div class="modal-btns">
+      <button class="btn btn-outline btn-sm" id="reset-cancel">Cancel</button>
+      <button class="btn btn-gold btn-sm" id="reset-confirm">Yes, Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="confirm-modal">
+  <div class="modal-box">
+    <div class="modal-title">Confirm Winner</div>
+    <div id="confirm-body" style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+      <div id="confirm-avatar" style="flex-shrink:0"></div>
+      <div>
+        <div id="confirm-name" style="font-family:Bebas Neue,sans-serif;font-size:1.6rem;color:var(--gold);letter-spacing:.06em"></div>
+        <div id="confirm-song" style="font-size:.8rem;color:var(--text-muted);margin-top:.25rem"></div>
+      </div>
+    </div>
+    <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:1.25rem">Advance this contestant as the winner?</p>
+    <div class="modal-btns">
+      <button class="btn btn-outline btn-sm" id="confirm-cancel">Cancel</button>
+      <button class="btn btn-gold btn-sm" id="confirm-ok">Confirm Winner</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// STATE
+var contestants=[], bracket=null, contestStarted=false;
+var currentView='setup', currentRound=0, currentMatchIdx=0, editingId=null;
+
+// UTILS
+function esc(s){
+  if(!s)return'';
+  return String(s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#x27;');
+}
+function initials(n){return(n||'?').split(' ').map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase()||'?';}
+function nextPow2(n){var p=1;while(p<n)p*=2;return p;}
+function shuffle(a){var b=a.slice(),i=b.length,j,t;while(i--){j=Math.floor(Math.random()*(i+1));t=b[i];b[i]=b[j];b[j]=t;}return b;}
+function getRoundName(r,total){var f=total-1-r;if(f===0)return'Finals';if(f===1)return'Semifinals';if(f===2)return'Quarterfinals';return'Round '+(r+1);}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2800);}
+function getC(id){for(var i=0;i<contestants.length;i++){if(contestants[i].id===id)return contestants[i];}return null;}
+
+// NAVIGATION
+function showView(v){
+  currentView=v;
+  ['setup','battle','bracket'].forEach(function(n){
+    var s=document.getElementById(n+'-screen');
+    if(s)s.classList[v===n?'add':'remove']('active');
+  });
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  var activeTab=document.getElementById('tab-'+v);
+  if(activeTab)activeTab.classList.add('active');
+  if(v==='bracket')renderBracket();
+  if(bracket&&contestStarted){
+    var rb=document.getElementById('round-badge');
+    rb.style.display='';
+    rb.textContent=getRoundName(currentRound,bracket.rounds.length);
+  }
+}
+
+document.getElementById('tab-setup').onclick=function(){showView('setup');};
+document.getElementById('tab-battle').onclick=function(){showView('battle');};
+document.getElementById('tab-bracket').onclick=function(){showView('bracket');};
+
+// SUNO FETCH
+function extractId(url){
+  var pats=[/suno\.com\/song\/([a-f0-9-]+)/i,/suno\.ai\/song\/([a-f0-9-]+)/i,/suno\.com\/track\/([a-f0-9-]+)/i];
+  for(var i=0;i<pats.length;i++){var m=url.match(pats[i]);if(m)return m[1];}
+  return null;
+}
+
+// ENTRIES
+function parseURLs(){
+  var raw=document.getElementById('url-paste').value;
+  var lines=raw.split(/[\n,]+/).map(function(l){return l.trim();}).filter(Boolean);
+  var urls=lines.filter(function(l){return l.indexOf('suno.')!==-1;});
+  if(!urls.length){toast('No Suno URLs found');return;}
+  var ex={};contestants.forEach(function(c){ex[c.url]=true;});
+  var nu=urls.filter(function(u){return!ex[u];});
+  if(!nu.length){toast('All those URLs are already added');return;}
+  var lim=32-contestants.length;
+  if(nu.length>lim)toast('Max 32 songs — only adding first '+lim);
+  nu=nu.slice(0,lim);
+  nu.forEach(function(url){
+    var id=extractId(url)||('m'+Date.now()+Math.random().toString(36).slice(2,6));
+    var c={id:id,url:url,name:'',song:'',avatar:null,loaded:false,failed:false};
+    contestants.push(c);
+    loadContestant(c);
+  });
+  document.getElementById('url-paste').value='';
+  renderEntries();updateSetupUI();
+}
+
+function loadContestant(c){
+  var idx=contestants.indexOf(c)+1;
+  c.name='Contestant '+idx;
+  c.song='Suno Song';
+  c.loaded=true;
+  c.failed=false;
+}
+
+function removeContestant(id){
+  contestants=contestants.filter(function(c){return c.id!==id;});
+  renderEntries();updateSetupUI();
+}
+
+function avatarTags(c,ic,fc){
+  if(c.avatar){
+    return '<img class="'+ic+'" src="'+esc(c.avatar)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'" alt="">'
+      +'<div class="'+fc+'" style="display:none">'+initials(c.name)+'<\/div>';
+  }
+  return '<div class="'+fc+'">'+initials(c.name)+'<\/div>';
+}
+
+function renderEntries(){
+  var sec=document.getElementById('entries-section');
+  var grid=document.getElementById('entries-grid');
+  var cnt=document.getElementById('entries-count');
+  if(!contestants.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  cnt.textContent=contestants.length+' song'+(contestants.length!==1?'s':'');
+  grid.innerHTML=contestants.map(function(c){
+    var nc='e-name';
+    var sc='e-song';
+    var st=esc(c.song);
+    return '<div class="entry-card">'
+      +avatarTags(c,'e-avatar','e-avatar-fb')
+      +'<div class="e-info"><div class="'+nc+'">'+esc(c.name)+'<\/div><div class="'+sc+'">'+st+'<\/div><\/div>'
+      +'<button class="e-edit" data-id="'+esc(c.id)+'" title="Edit">&#9998;<\/button>'
+      +'<button class="e-remove" data-id="'+esc(c.id)+'" title="Remove">&#x2715;<\/button>'
+    +'<\/div>';
+  }).join('');
+}
+
+function updateSetupUI(){
+  var bot=document.getElementById('setup-bottom');
+  var info=document.getElementById('bracket-info');
+  var sb=document.getElementById('start-btn');
+  if(contestants.length<2){bot.style.display='none';return;}
+  bot.style.display='flex';
+  var n=contestants.length,slots=nextPow2(n),byes=slots-n;
+  info.innerHTML='<strong>'+n+' contestants<\/strong> &rarr; '+slots+'-slot bracket with <strong>'+byes+' bye'+(byes!==1?'s':'')+'<\/strong> in Round 1.';
+  sb.style.display=bracket?'':'none';
+}
+
+// BRACKET BUILD
+function buildBracket(seeded){
+  var slots=nextPow2(seeded.length),byes=slots-seeded.length;
+  var seeds=seeded.map(function(c){return c.id;});
+  for(var b=0;b<byes;b++)seeds.push(null);
+  var pairs=[];
+  for(var i=0;i<slots/2;i++)pairs.push([seeds[i],seeds[slots-1-i]]);
+  var numR=Math.log2(slots),rounds=[];
+  var r0=pairs.map(function(pair,idx){
+    var bye=pair[1]===null;
+    return{id:'r0m'+idx,round:0,index:idx,p1:pair[0],p2:pair[1],winner:bye?pair[0]:null,bye:bye,done:bye,nextMatchId:null,nextSlot:null};
+  });
+  rounds.push(r0);
+  for(var r=1;r<numR;r++){
+    var prev=rounds[r-1],rm=[];
+    for(var mi=0;mi<prev.length/2;mi++){
+      var m={id:'r'+r+'m'+mi,round:r,index:mi,p1:null,p2:null,winner:null,bye:false,done:false,nextMatchId:null,nextSlot:null};
+      rm.push(m);
+      prev[mi*2].nextMatchId=m.id;prev[mi*2].nextSlot='p1';
+      prev[mi*2+1].nextMatchId=m.id;prev[mi*2+1].nextSlot='p2';
+    }
+    rounds.push(rm);
+  }
+  // Assign bracket FIRST so findMatch works, then propagate byes
+  bracket={rounds:rounds};
+  r0.forEach(function(m){if(m.bye)propagate(m,m.winner);});
+  currentRound=0;currentMatchIdx=firstActive(0);contestStarted=false;
+}
+
+function propagate(match,wid){
+  if(!match.nextMatchId||!wid)return;
+  var next=findMatch(match.nextMatchId);
+  if(!next)return;
+  next[match.nextSlot]=wid;
+  // Only auto-complete if exactly one side is filled (true bye - other side is permanently empty)
+  // Two real winners facing each other must be a real match - never auto-complete those
+}
+
+function findMatch(id){
+  if(!bracket)return null;
+  for(var r=0;r<bracket.rounds.length;r++)
+    for(var m=0;m<bracket.rounds[r].length;m++)
+      if(bracket.rounds[r][m].id===id)return bracket.rounds[r][m];
+  return null;
+}
+
+function firstActive(rIdx){
+  var r=bracket.rounds[rIdx];
+  for(var i=0;i<r.length;i++)if(!r[i].done&&!r[i].bye)return i;
+  return 0;
+}
+
+function isRoundDone(rIdx){
+  return bracket.rounds[rIdx].every(function(m){return m.done||m.bye;});
+}
+
+function randomizeAndBuild(){
+  if(contestants.length<2){toast('Need at least 2 contestants');return;}
+  buildBracket(shuffle(contestants));
+  document.getElementById('tab-bracket').style.display='';
+  document.getElementById('main-nav').style.display='';
+  document.getElementById('start-btn').style.display='';
+  showView('bracket');
+  toast('Bracket ready! Review, then click Start Contest.');
+}
+
+function startContest(){
+  contestStarted=true;currentRound=0;currentMatchIdx=firstActive(0);
+  document.getElementById('tab-battle').style.display='';
+  showView('battle');renderBattle();
+}
+
+// PICK WINNER
+var pendingMatchId=null, pendingWinnerId=null;
+
+function requestWinner(matchId,winnerId){
+  // Block if prior round not complete
+  var match=findMatch(matchId);
+  if(!match||match.done)return;
+  if(match.round>0&&!isRoundDone(match.round-1)){
+    toast('Complete Round '+(match.round)+' first!');
+    return;
+  }
+  var c=getC(winnerId);
+  if(!c)return;
+  // Contestant number = index in original seeded order + 1
+  var num=contestants.indexOf(c)+1;
+  // Populate confirm modal
+  var avEl=document.getElementById('confirm-avatar');
+  avEl.innerHTML=c.avatar
+    ?'<img style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--border)" src="'+esc(c.avatar)+'" alt="">'
+    :'<div style="width:56px;height:56px;border-radius:50%;background:var(--gold-dark);display:flex;align-items:center;justify-content:center;font-family:Bebas Neue,sans-serif;font-size:1.3rem;color:var(--gold)">'+initials(c.name)+'<\/div>';
+  document.getElementById('confirm-name').textContent='#'+num+' '+c.name;
+  document.getElementById('confirm-song').textContent=c.song||'';
+  pendingMatchId=matchId; pendingWinnerId=winnerId;
+  document.getElementById('confirm-modal').classList.remove('hidden');
+}
+
+function confirmWinner(){
+  document.getElementById('confirm-modal').classList.add('hidden');
+  if(!pendingMatchId)return;
+  var match=findMatch(pendingMatchId);
+  if(!match||match.done){pendingMatchId=null;pendingWinnerId=null;return;}
+  match.winner=pendingWinnerId;match.done=true;
+  propagate(match,pendingWinnerId);
+  pendingMatchId=null;pendingWinnerId=null;
+  if(currentView==='battle')advanceBattle();
+  else renderBracket();
+}
+
+function cancelConfirm(){
+  pendingMatchId=null;pendingWinnerId=null;
+  document.getElementById('confirm-modal').classList.add('hidden');
+}
+
+function advanceBattle(){
+  var r=bracket.rounds[currentRound],next=-1;
+  for(var i=currentMatchIdx+1;i<r.length;i++){if(!r[i].done&&!r[i].bye){next=i;break;}}
+  if(next!==-1){currentMatchIdx=next;renderBattle();}
+  else if(isRoundDone(currentRound))renderRoundComplete();
+}
+
+function startNextRound(){
+  currentRound++;
+  if(currentRound>=bracket.rounds.length){renderChampion();return;}
+  currentMatchIdx=firstActive(currentRound);renderBattle();
+}
+
+// BATTLE RENDER
+function renderBattle(){
+  var r=bracket.rounds[currentRound],m=r[currentMatchIdx];
+  if(!m)return;
+  var total=bracket.rounds.length;
+  document.getElementById('b-round-label').textContent=getRoundName(currentRound,total);
+  var nonBye=r.filter(function(x){return!x.bye;});
+  var done=nonBye.filter(function(x){return x.done;}).length;
+  document.getElementById('b-progress').textContent='Match '+(done+1)+' of '+nonBye.length;
+  var c1=getC(m.p1),c2=getC(m.p2);
+  document.getElementById('b-arena').innerHTML=bCard(c1,m.id,m.p1)+'<div class="b-vs">VS<\/div>'+bCard(c2,m.id,m.p2);
+  document.getElementById('b-bottom').innerHTML='<button class="btn btn-outline" id="bb-view">View Full Bracket<\/button>';
+  document.getElementById('bb-view').onclick=function(){showView('bracket');};
+}
+
+function bCard(c,matchId,playerId){
+  if(!c)return'<div class="b-card" style="opacity:.3"><div class="b-avatar-fb">?<\/div><div class="b-name" style="font-size:1rem;color:var(--text-muted)">TBD<\/div><\/div>';
+  var num=contestants.indexOf(c)+1;
+  var avt=c.avatar
+    ?'<img class="b-avatar" src="'+esc(c.avatar)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'" alt=""><div class="b-avatar-fb" style="display:none">'+initials(c.name)+'<\/div>'
+    :'<div class="b-avatar-fb">'+initials(c.name)+'<\/div>';
+  return'<div class="b-card">'+avt
+    +'<div class="b-name">'+esc(c.name)+'<\/div>'
+    +'<div class="b-song">'+esc(c.song||'Suno Song')+'<\/div>'
+    +'<div class="b-btns">'
+      +'<a class="b-play" href="'+esc(c.url)+'" target="_blank" rel="noopener">Open in Suno<\/a>'
+      +'<button class="b-win" data-match="'+esc(matchId)+'" data-player="'+esc(playerId)+'">&#x1F3C6; #'+num+' '+esc(c.name)+'<\/button>'
+    +'<\/div><\/div>';
+}
+
+function renderRoundComplete(){
+  var total=bracket.rounds.length;
+  if(currentRound===total-1){renderChampion();return;}
+  document.getElementById('b-round-label').textContent=getRoundName(currentRound,total)+' Complete!';
+  document.getElementById('b-progress').textContent='All matches finished';
+  document.getElementById('b-arena').innerHTML='<div><\/div><div style="text-align:center;padding:3rem 1rem">'
+    +'<div style="font-family:Bebas Neue,sans-serif;font-size:3rem;color:var(--gold);letter-spacing:.1em;margin-bottom:1rem">Round Complete!<\/div>'
+    +'<p style="color:var(--text-muted)">Ready for the next round?<\/p><\/div><div><\/div>';
+  document.getElementById('b-bottom').innerHTML='<button class="btn btn-gold" id="next-rnd-btn">Start '+getRoundName(currentRound+1,total)+'<\/button>'
+    +'<button class="btn btn-outline" id="bb-view2">View Full Bracket<\/button>';
+  document.getElementById('next-rnd-btn').onclick=startNextRound;
+  document.getElementById('bb-view2').onclick=function(){showView('bracket');};
+}
+
+function renderChampion(){
+  var last=bracket.rounds[bracket.rounds.length-1];
+  var champ=getC(last[0].winner);
+  document.getElementById('b-round-label').textContent='Champion!';
+  document.getElementById('b-progress').textContent='Tournament Complete';
+  var avt=champ&&champ.avatar?'<img class="champ-avatar" src="'+esc(champ.avatar)+'" alt="">':'';
+  document.getElementById('b-arena').innerHTML='<div><\/div><div class="champ-banner">'
+    +'<div class="champ-crown">&#x1F451;<\/div>'+avt
+    +'<div class="champ-title">Song Battle Champion<\/div>'
+    +'<div class="champ-name">'+esc(champ?champ.name:'Unknown')+'<\/div>'
+    +(champ?'<a class="b-play" href="'+esc(champ.url)+'" target="_blank" style="display:inline-block;width:auto;padding:.5rem 1.5rem;margin-top:.5rem">Play the Winning Song<\/a>':'')
+    +'<\/div><div><\/div>';
+  document.getElementById('b-bottom').innerHTML='<button class="btn btn-outline" id="cc-bracket">View Full Bracket<\/button>'
+    +'<button class="btn btn-outline" id="cc-reset">New Tournament<\/button>';
+  document.getElementById('cc-bracket').onclick=function(){showView('bracket');};
+  document.getElementById('cc-reset').onclick=resetAll;
+  document.getElementById('round-badge').textContent='';
+}
+
+// BRACKET RENDER
+function renderBracket(){
+  if(!bracket)return;
+  var con=document.getElementById('bracket-container');
+  con.innerHTML='';
+  var total=bracket.rounds.length;
+  bracket.rounds.forEach(function(round,rIdx){
+    var re=document.createElement('div');re.className='bracket-round';
+    var lb=document.createElement('div');lb.className='round-label';lb.textContent=getRoundName(rIdx,total);re.appendChild(lb);
+    var me=document.createElement('div');me.className='round-matches';me.style.cssText='display:flex;flex-direction:column;gap:0';
+    round.forEach(function(match,mIdx){
+      var sl=document.createElement('div');sl.className='match-slot';
+      if(match.bye){
+        var be=document.createElement('div');be.style.cssText='height:30px;opacity:.2';sl.appendChild(be);
+      }else{
+        var mu=document.createElement('div');
+        mu.className='matchup'+(contestStarted&&rIdx===currentRound&&mIdx===currentMatchIdx&&!match.done?' active-matchup':'');
+        mu.innerHTML=buildMatchHTML(match);sl.appendChild(mu);
+      }
+      me.appendChild(sl);
+    });
+    re.appendChild(me);con.appendChild(re);
+  });
+}
+
+function buildMatchHTML(match){
+  var c1=getC(match.p1),c2=getC(match.p2);
+  var canPick=!match.done&&match.p1&&match.p2;
+  var actions='';
+  if(canPick){
+    var locked=match.round>0&&!isRoundDone(match.round-1);
+    var num1=c1?'#'+(contestants.indexOf(c1)+1)+' ':'';
+    var num2=c2?'#'+(contestants.indexOf(c2)+1)+' ':'';
+    var n1=c1?num1+esc(c1.name.split(' ')[0]):'?';
+    var n2=c2?num2+esc(c2.name.split(' ')[0]):'?';
+    var lockedAttr=locked?' disabled title="Complete the previous round first"':'';
+    var lockedStyle=locked?' style="opacity:.35;cursor:not-allowed"':'';
+    actions='<div class="m-actions">'
+      +'<button class="btn-pick"'+lockedAttr+lockedStyle+' data-match="'+esc(match.id)+'" data-player="'+esc(match.p1)+'">'+n1+'<\/button>'
+      +'<button class="btn-pick"'+lockedAttr+lockedStyle+' data-match="'+esc(match.id)+'" data-player="'+esc(match.p2)+'">'+n2+'<\/button>'
+    +'<\/div>';
+  }
+  return cRowHTML(c1,match,match.p1,1)+'<div class="m-div"><\/div>'+cRowHTML(c2,match,match.p2,2)+actions;
+}
+
+function cRowHTML(c,match,pid,slot){
+  if(!c)return'<div class="c-row"><span class="c-seed">'+slot+'<\/span><div class="c-avatar-fb-sm">?<\/div><span class="c-name tbd">TBD<\/span><\/div>';
+  var win=match.done&&match.winner===pid;
+  var lose=match.done&&match.winner!==pid;
+  var cls='c-row clickable'+(win?' winner':'')+(lose?' loser':'');
+  var badge=win?'<span class="c-win">WIN<\/span>':'';
+  var avt=c.avatar
+    ?'<img class="c-avatar-sm" src="'+esc(c.avatar)+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div class="c-avatar-fb-sm" style="display:none">'+initials(c.name)+'<\/div>'
+    :'<div class="c-avatar-fb-sm">'+initials(c.name)+'<\/div>';
+  return'<div class="'+cls+'" data-url="'+esc(c.url)+'">'
+    +'<span class="c-seed">'+slot+'<\/span>'+avt
+    +'<span class="c-name">'+esc(c.name)+'<\/span>'+badge+'<\/div>';
+}
+
+// EDIT MODAL
+function openEdit(id){
+  var c=getC(id);if(!c)return;
+  editingId=id;
+  var idx=contestants.indexOf(c)+1;
+  document.getElementById('edit-name').value=c.name===('Contestant '+idx)?'':c.name;
+  document.getElementById('edit-song').value=c.song==='Suno Song'?'':c.song;
+  document.getElementById('edit-modal').classList.remove('hidden');
+  document.getElementById('edit-name').focus();
+}
+function closeEdit(){editingId=null;document.getElementById('edit-modal').classList.add('hidden');}
+function saveEdit(){
+  var c=getC(editingId);if(!c){closeEdit();return;}
+  var n=document.getElementById('edit-name').value.trim();
+  var s=document.getElementById('edit-song').value.trim();
+  if(n)c.name=n;if(s){c.song=s;c.failed=false;}
+  closeEdit();renderEntries();toast('Saved!');
+}
+
+// RESET
+function resetAll(){
+  document.getElementById('reset-modal').classList.remove('hidden');
+}
+
+function doReset(){
+  document.getElementById('reset-modal').classList.add('hidden');
+  contestants=[];bracket=null;contestStarted=false;currentRound=0;currentMatchIdx=0;
+  pendingMatchId=null;pendingWinnerId=null;
+  renderEntries();
+  document.getElementById('setup-bottom').style.display='none';
+  document.getElementById('start-btn').style.display='none';
+  document.getElementById('tab-battle').style.display='none';
+  document.getElementById('tab-bracket').style.display='none';
+  document.getElementById('round-badge').style.display='none';
+  document.getElementById('main-nav').style.display='none';
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('setup-screen').classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('tab-setup').classList.add('active');
+}
+
+// EVENT WIRING
+document.getElementById('add-btn').onclick=parseURLs;
+document.getElementById('clear-btn').onclick=function(){document.getElementById('url-paste').value='';};
+document.getElementById('randomize-btn').onclick=randomizeAndBuild;
+document.getElementById('start-btn').onclick=startContest;
+document.getElementById('reset-btn').onclick=resetAll;
+document.getElementById('edit-cancel').onclick=closeEdit;
+document.getElementById('reset-cancel').onclick=function(){ document.getElementById('reset-modal').classList.add('hidden'); };
+document.getElementById('reset-confirm').onclick=doReset;
+document.getElementById('reset-modal').onclick=function(e){ if(e.target===e.currentTarget) document.getElementById('reset-modal').classList.add('hidden'); };
+document.getElementById('confirm-cancel').onclick=cancelConfirm;
+document.getElementById('confirm-ok').onclick=confirmWinner;
+document.getElementById('confirm-modal').onclick=function(e){if(e.target===e.currentTarget)cancelConfirm();};
+document.getElementById('edit-save').onclick=saveEdit;
+document.getElementById('edit-modal').onclick=function(e){if(e.target===e.currentTarget)closeEdit();};
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closeEdit(); cancelConfirm(); document.getElementById('reset-modal').classList.add('hidden'); } });
+
+// DELEGATED CLICKS
+document.body.addEventListener('click',function(e){
+  var eb=e.target.closest('.e-edit');if(eb){openEdit(eb.getAttribute('data-id'));return;}
+  var rb=e.target.closest('.e-remove');if(rb){removeContestant(rb.getAttribute('data-id'));return;}
+  var pb=e.target.closest('.btn-pick');if(pb){requestWinner(pb.getAttribute('data-match'),pb.getAttribute('data-player'));return;}
+  var wb=e.target.closest('.b-win');if(wb){requestWinner(wb.getAttribute('data-match'),wb.getAttribute('data-player'));return;}
+  var cr=e.target.closest('.c-row.clickable');if(cr&&cr.getAttribute('data-url')){window.open(cr.getAttribute('data-url'),'_blank');return;}
+});
+
+})();
+</script>
+</body>
+</html>

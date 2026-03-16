@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foggy Song Wars — Submit Your Song</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#FFD700;--gold-dim:#B8970A;--gold-dark:#3D2E00;
+  --bg:#0A0A0A;--surface:#111;--surface2:#1A1A1A;--surface3:#222;
+  --border:rgba(255,215,0,0.15);--border-bright:rgba(255,215,0,0.4);
+  --text:#F0EDE0;--text-muted:#888680;--win:#22C55E;--red:#EF4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{text-align:center;padding:2.5rem 1rem 1.5rem;border-bottom:1px solid var(--border)}
+.header h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,6vw,4rem);letter-spacing:.12em;color:var(--gold);line-height:1}
+.header p{color:var(--text-muted);font-size:.85rem;letter-spacing:.08em;margin-top:.4rem;text-transform:uppercase}
+
+/* VIEWS */
+.view{display:none;flex:1}.view.active{display:flex;flex-direction:column}
+
+/* SUBMIT VIEW */
+.submit-wrap{max-width:520px;margin:0 auto;width:100%;padding:2.5rem 1.5rem;flex:1;display:flex;flex-direction:column;gap:1.5rem}
+.submit-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+.field-label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.5rem;display:block}
+.url-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;padding:.7rem 1rem;outline:none;transition:border-color .2s}
+.url-input::placeholder{color:var(--text-muted)}
+.url-input:focus{border-color:var(--border-bright)}
+.url-input.valid{border-color:var(--win)}
+.url-input.invalid{border-color:var(--red)}
+.validation-msg{font-size:.78rem;margin-top:.5rem;min-height:1.1em;transition:color .2s}
+.validation-msg.ok{color:var(--win)}
+.validation-msg.err{color:var(--red)}
+.validation-msg.checking{color:var(--text-muted)}
+
+.preview-btn{width:100%;background:transparent;border:1px solid var(--border-bright);color:var(--gold);border-radius:8px;padding:.75rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.95rem;cursor:pointer;letter-spacing:.04em;text-transform:uppercase;transition:all .2s;margin-top:1rem}
+.preview-btn:hover:not(:disabled){background:rgba(255,215,0,.08);transform:translateY(-1px)}
+.preview-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.submit-btn{width:100%;background:var(--gold);border:none;color:#000;border-radius:8px;padding:.75rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.95rem;cursor:pointer;letter-spacing:.04em;text-transform:uppercase;transition:all .2s}
+.submit-btn:hover:not(:disabled){background:#ffe44d;transform:translateY(-1px)}
+.submit-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+
+.rules-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+.rules-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.1em;color:var(--gold);margin-bottom:.75rem;text-transform:uppercase}
+.rules-list{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.rules-list li{font-size:.82rem;color:var(--text-muted);padding-left:1.1rem;position:relative;line-height:1.5}
+.rules-list li::before{content:'—';position:absolute;left:0;color:var(--gold-dim)}
+
+/* SUCCESS VIEW */
+.success-wrap{max-width:520px;margin:3rem auto;width:100%;padding:2rem 1.5rem;text-align:center}
+.success-icon{font-size:3.5rem;margin-bottom:1rem}
+.success-title{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:.1em;color:var(--win);margin-bottom:.5rem}
+.success-sub{color:var(--text-muted);font-size:.9rem;line-height:1.6;margin-bottom:2rem}
+.success-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.25rem;margin-bottom:1.5rem;text-align:left}
+.success-label{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.3rem}
+.success-url{font-size:.82rem;color:var(--gold);word-break:break-all}
+
+/* ADMIN VIEW */
+.admin-wrap{max-width:700px;margin:0 auto;width:100%;padding:2rem 1.5rem;flex:1;display:flex;flex-direction:column;gap:1.25rem}
+.admin-header-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.admin-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.admin-count{font-size:.78rem;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.1rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-weight:500;font-size:.8rem;letter-spacing:.04em;cursor:pointer;border:none;transition:all .2s;text-transform:uppercase}
+.btn-gold{background:var(--gold);color:#000}.btn-gold:hover{background:#ffe44d}
+.btn-outline{background:transparent;color:var(--gold);border:1px solid var(--border-bright)}.btn-outline:hover{background:rgba(255,215,0,.08)}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#dc2626}
+.btn-sm{padding:.35rem .8rem;font-size:.75rem}
+
+.copy-all-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem}
+.copy-all-label{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.5rem}
+.copy-all-urls{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.75rem;padding:.6rem .75rem;font-family:monospace;resize:none;outline:none;min-height:80px}
+.copy-row{display:flex;gap:.5rem;margin-top:.75rem;flex-wrap:wrap}
+
+.sub-list{display:flex;flex-direction:column;gap:.6rem}
+.sub-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;display:flex;align-items:center;gap:.75rem}
+.sub-num{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--gold-dim);min-width:28px;text-align:right}
+.sub-info{flex:1;min-width:0}
+.sub-url{font-size:.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-time{font-size:.7rem;color:var(--surface3);margin-top:2px;color:#555}
+.sub-del{background:none;border:none;color:#444;cursor:pointer;font-size:.85rem;padding:3px 5px;border-radius:4px;flex-shrink:0}
+.sub-del:hover{color:var(--red);background:rgba(239,68,68,.1)}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text-muted);font-size:.9rem}
+
+/* PIN VIEW */
+.pin-wrap{max-width:340px;margin:4rem auto;width:100%;padding:2rem 1.5rem;text-align:center}
+.pin-title{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.12em;color:var(--gold);margin-bottom:.5rem;text-transform:uppercase}
+.pin-sub{font-size:.82rem;color:var(--text-muted);margin-bottom:1.5rem}
+.pin-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:1.5rem;letter-spacing:.3em;text-align:center;padding:.75rem;outline:none;transition:border-color .2s;font-family:'DM Sans',sans-serif}
+.pin-input:focus{border-color:var(--border-bright)}
+.pin-error{font-size:.78rem;color:var(--red);margin-top:.5rem;min-height:1em}
+.pin-btn{width:100%;background:var(--gold);border:none;color:#000;border-radius:8px;padding:.7rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;margin-top:1rem;text-transform:uppercase;letter-spacing:.04em;transition:all .2s}
+.pin-btn:hover{background:#ffe44d}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.hidden{display:none}
+.modal-box{background:var(--surface);border:1px solid var(--border-bright);border-radius:12px;padding:1.5rem;width:100%;max-width:380px}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.1em;color:var(--gold);margin-bottom:.75rem;text-transform:uppercase}
+.modal-body{font-size:.85rem;color:var(--text-muted);line-height:1.6;margin-bottom:1.25rem}
+.modal-btns{display:flex;gap:.75rem;justify-content:flex-end}
+
+/* ADMIN TRIGGER - tiny hidden button bottom right */
+.admin-trigger{position:fixed;bottom:1rem;right:1rem;background:transparent;border:none;color:#222;cursor:pointer;font-size:.65rem;letter-spacing:.05em;padding:.4rem .6rem;text-transform:uppercase;opacity:.4;transition:opacity .2s}
+.admin-trigger:hover{opacity:1;color:var(--text-muted)}
+
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface2);border:1px solid var(--border-bright);color:var(--text);padding:.7rem 1.4rem;border-radius:8px;font-size:.85rem;transition:transform .3s;z-index:999;pointer-events:none;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1>Foggy Song Wars</h1>
+  <p>Submissions</p>
+</header>
+
+<!-- SUBMIT VIEW -->
+<div class="view active" id="view-submit">
+  <div class="submit-wrap">
+    <div class="submit-card">
+      <label class="field-label" for="song-url">Your Suno Song Link</label>
+      <input class="url-input" type="url" id="song-url" placeholder="https://suno.com/song/...">
+      <div class="validation-msg" id="val-msg"></div>
+      <button class="preview-btn" id="preview-btn" disabled>Preview Song</button>
+    </div>
+    <div class="rules-box">
+      <div class="rules-title">How to submit</div>
+      <ul class="rules-list">
+        <li>Go to your song on Suno and copy the link from the address bar</li>
+        <li>The link must be a public suno.com/song/... or suno.com/s/... URL</li>
+        <li>One submission per person</li>
+        <li>Your song will be kept anonymous until the bracket is revealed</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS VIEW -->
+<div class="view" id="view-success">
+  <div class="success-wrap">
+    <div class="success-icon">🎵</div>
+    <div class="success-title">You're In!</div>
+    <div class="success-sub">Your song has been submitted. Stay tuned for when the bracket goes live!</div>
+    <div class="success-card">
+      <div class="success-label">Submitted Link</div>
+      <div class="success-url" id="success-url"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PIN VIEW -->
+<div class="view" id="view-pin">
+  <div class="pin-wrap">
+    <div class="pin-title">Admin Access</div>
+    <div class="pin-sub">Enter your PIN to manage submissions</div>
+    <input class="pin-input" type="password" id="pin-input" maxlength="8" placeholder="••••">
+    <div class="pin-error" id="pin-error"></div>
+    <button class="pin-btn" id="pin-btn">Enter</button>
+  </div>
+</div>
+
+<!-- ADMIN VIEW -->
+<div class="view" id="view-admin">
+  <div class="admin-wrap">
+    <div class="admin-header-row">
+      <div class="admin-title">Submissions</div>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <span class="admin-count" id="admin-count"></span>
+        <button class="btn btn-danger btn-sm" id="clear-all-btn">Clear All</button>
+        <button class="btn btn-outline btn-sm" id="admin-logout-btn">Lock</button>
+      </div>
+    </div>
+
+    <div class="copy-all-box">
+      <div class="copy-all-label">All URLs — paste into Song Battle bracket</div>
+      <textarea class="copy-all-urls" id="copy-urls" readonly></textarea>
+      <div class="copy-row">
+        <button class="btn btn-gold" id="copy-btn">Copy All URLs</button>
+        <button class="btn btn-outline" id="refresh-btn">Refresh</button>
+      </div>
+    </div>
+
+    <div class="sub-list" id="sub-list"></div>
+  </div>
+</div>
+
+<!-- VERIFY MODAL -->
+<div class="modal-overlay hidden" id="verify-modal">
+  <div class="modal-box">
+    <div class="modal-title">Is this your song?</div>
+    <div class="modal-body">We've opened your song in a new tab. Confirm it's the right one before submitting.</div>
+    <div class="modal-btns">
+      <button class="btn btn-outline btn-sm" id="verify-no">That's not right</button>
+      <button class="btn btn-gold btn-sm" id="verify-yes">Yes, Submit This Song</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLEAR CONFIRM MODAL -->
+<div class="modal-overlay hidden" id="clear-modal">
+  <div class="modal-box">
+    <div class="modal-title">Clear All Submissions?</div>
+    <div class="modal-body">This will permanently delete all submitted songs. This cannot be undone.</div>
+    <div class="modal-btns">
+      <button class="btn btn-outline btn-sm" id="clear-cancel">Cancel</button>
+      <button class="btn btn-danger btn-sm" id="clear-confirm">Yes, Clear All</button>
+    </div>
+  </div>
+</div>
+
+<button class="admin-trigger" id="admin-trigger">Admin</button>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+var STORAGE_KEY='songbattle_submissions';
+var PIN_HASH='c1698979b983b265490545013156924518af07faf7f25905a78a1813054860d8';
+var adminUnlocked=false;
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2800);
+}
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+}
+
+// ── STORAGE ───────────────────────────────────────────────────────────────
+function getSubmissions(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');}
+  catch(e){return[];}
+}
+
+function saveSubmissions(arr){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(arr));
+}
+
+function addSubmission(url){
+  var arr=getSubmissions();
+  arr.push({url:url,ts:Date.now()});
+  saveSubmissions(arr);
+}
+
+function removeSubmission(ts){
+  var arr=getSubmissions().filter(function(s){return s.ts!==ts;});
+  saveSubmissions(arr);
+}
+
+function clearSubmissions(){
+  localStorage.removeItem(STORAGE_KEY);
+}
+
+// ── URL VALIDATION ────────────────────────────────────────────────────────
+function isSunoUrl(url){
+  return /^https?:\/\/(www\.)?suno\.(com|ai)\/(song|track|s)\/[a-zA-Z0-9-]{4,}/i.test(url.trim());
+}
+
+var validateTimer=null;
+function onUrlInput(){
+  var val=document.getElementById('song-url').value.trim();
+  var msg=document.getElementById('val-msg');
+  var btn=document.getElementById('preview-btn');
+  var inp=document.getElementById('song-url');
+
+  if(!val){
+    msg.textContent='';msg.className='validation-msg';
+    inp.className='url-input';btn.disabled=true;return;
+  }
+  clearTimeout(validateTimer);
+  validateTimer=setTimeout(function(){
+    if(isSunoUrl(val)){
+      // Check for duplicate
+      var existing=getSubmissions().some(function(s){return s.url===val;});
+      if(existing){
+        msg.textContent='This link has already been submitted.';
+        msg.className='validation-msg err';
+        inp.className='url-input invalid';
+        btn.disabled=true;
+      }else{
+        msg.textContent='Valid Suno link — click Preview to check your song.';
+        msg.className='validation-msg ok';
+        inp.className='url-input valid';
+        btn.disabled=false;
+      }
+    }else if(val.indexOf('suno.')!==-1){
+      msg.textContent='Please use a Suno song URL: suno.com/song/... or suno.com/s/...';
+      msg.className='validation-msg err';
+      inp.className='url-input invalid';
+      btn.disabled=true;
+    }else{
+      msg.textContent='That doesn\'t look like a Suno link.';
+      msg.className='validation-msg err';
+      inp.className='url-input invalid';
+      btn.disabled=true;
+    }
+  },350);
+}
+
+function openPreview(){
+  var val=document.getElementById('song-url').value.trim();
+  if(!isSunoUrl(val))return;
+  window.open(val,'_blank','noopener,noreferrer');
+  document.getElementById('verify-modal').classList.remove('hidden');
+}
+
+function doSubmit(){
+  var val=document.getElementById('song-url').value.trim();
+  if(!isSunoUrl(val))return;
+  document.getElementById('verify-modal').classList.add('hidden');
+  addSubmission(val);
+  document.getElementById('success-url').textContent=val;
+  showView('view-success');
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────────
+function formatTime(ts){
+  var d=new Date(ts);
+  return d.toLocaleDateString()+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+
+function esc(s){
+  return String(s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#x27;');
+}
+
+function renderAdmin(){
+  var subs=getSubmissions();
+  var count=document.getElementById('admin-count');
+  count.textContent=subs.length+' submission'+(subs.length!==1?'s':'');
+
+  // URL textarea
+  document.getElementById('copy-urls').value=subs.map(function(s){return s.url;}).join('\n');
+
+  // List
+  var list=document.getElementById('sub-list');
+  if(!subs.length){
+    list.innerHTML='<div class="empty-state">No submissions yet.<\/div>';
+    return;
+  }
+  list.innerHTML=subs.map(function(s,i){
+    return '<div class="sub-item">'
+      +'<div class="sub-num">'+(i+1)+'<\/div>'
+      +'<div class="sub-info">'
+        +'<div class="sub-url">'+esc(s.url)+'<\/div>'
+        +'<div class="sub-time">'+formatTime(s.ts)+'<\/div>'
+      +'<\/div>'
+      +'<button class="sub-del" data-ts="'+s.ts+'" title="Remove">&#x2715;<\/button>'
+    +'<\/div>';
+  }).join('');
+}
+
+function checkPin(){
+  var val=document.getElementById('pin-input').value;
+  var err=document.getElementById('pin-error');
+  if(!val)return;
+  // Hash the entered PIN with SHA-256 and compare to stored hash
+  var encoded=new TextEncoder().encode(val);
+  crypto.subtle.digest('SHA-256',encoded).then(function(buf){
+    var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+    if(hex===PIN_HASH){
+      adminUnlocked=true;
+      err.textContent='';
+      document.getElementById('pin-input').value='';
+      renderAdmin();
+      showView('view-admin');
+    }else{
+      err.textContent='Incorrect PIN.';
+      document.getElementById('pin-input').value='';
+      document.getElementById('pin-input').focus();
+    }
+  });
+}
+
+// ── EVENT WIRING ──────────────────────────────────────────────────────────
+document.getElementById('song-url').addEventListener('input',onUrlInput);
+document.getElementById('song-url').addEventListener('paste',function(){setTimeout(onUrlInput,10);});
+document.getElementById('preview-btn').onclick=openPreview;
+document.getElementById('song-url').addEventListener('keydown',function(e){if(e.key==='Enter'&&!document.getElementById('preview-btn').disabled)openPreview();});
+document.getElementById('verify-yes').onclick=doSubmit;
+document.getElementById('verify-no').onclick=function(){document.getElementById('verify-modal').classList.add('hidden');};
+document.getElementById('verify-modal').onclick=function(e){if(e.target===e.currentTarget)document.getElementById('verify-modal').classList.add('hidden');};
+
+
+
+// Admin trigger (small button bottom-right)
+document.getElementById('admin-trigger').onclick=function(){
+  if(adminUnlocked){renderAdmin();showView('view-admin');}
+  else{document.getElementById('pin-input').value='';document.getElementById('pin-error').textContent='';showView('view-pin');}
+};
+
+document.getElementById('pin-btn').onclick=checkPin;
+document.getElementById('pin-input').addEventListener('keydown',function(e){if(e.key==='Enter')checkPin();});
+
+document.getElementById('admin-logout-btn').onclick=function(){
+  adminUnlocked=false;showView('view-submit');
+};
+
+document.getElementById('copy-btn').onclick=function(){
+  var ta=document.getElementById('copy-urls');
+  if(!ta.value){toast('No submissions to copy');return;}
+  ta.select();
+  try{
+    document.execCommand('copy');
+    toast('Copied '+getSubmissions().length+' URLs to clipboard!');
+  }catch(e){
+    try{navigator.clipboard.writeText(ta.value).then(function(){toast('Copied!');});}
+    catch(e2){toast('Select the text above and copy manually');}
+  }
+};
+
+document.getElementById('refresh-btn').onclick=function(){renderAdmin();toast('Refreshed');};
+
+document.getElementById('clear-all-btn').onclick=function(){
+  document.getElementById('clear-modal').classList.remove('hidden');
+};
+document.getElementById('clear-cancel').onclick=function(){
+  document.getElementById('clear-modal').classList.add('hidden');
+};
+document.getElementById('clear-confirm').onclick=function(){
+  clearSubmissions();
+  document.getElementById('clear-modal').classList.add('hidden');
+  renderAdmin();
+  toast('All submissions cleared');
+};
+document.getElementById('clear-modal').onclick=function(e){
+  if(e.target===e.currentTarget)document.getElementById('clear-modal').classList.add('hidden');
+};
+
+// Delegated delete buttons in sub list
+document.getElementById('sub-list').addEventListener('click',function(e){
+  var btn=e.target.closest('.sub-del');
+  if(!btn)return;
+  var ts=parseInt(btn.getAttribute('data-ts'),10);
+  removeSubmission(ts);
+  renderAdmin();
+  toast('Submission removed');
+});
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    document.getElementById('clear-modal').classList.add('hidden');
+    document.getElementById('verify-modal').classList.add('hidden');
+  }
+});
+
+})();
+</script>
+</body>
+</html>
